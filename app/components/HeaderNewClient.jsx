@@ -94,6 +94,17 @@ export default function HeaderNewClient({ initialMenuData = [] }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setActiveDropdown(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const logout = () => {
     authLogout();
     router.push("/");
@@ -333,7 +344,10 @@ export default function HeaderNewClient({ initialMenuData = [] }) {
 
                   <button
                     onClick={() => {
-                      setActiveDropdown(index);
+                      // setActiveDropdown(index);
+                      setActiveDropdown((prev) =>
+                        prev === index ? null : index,
+                      );
                     }}
                     className="flex items-center gap-1 text-sm font-medium hover:text-[#8B4513] transition-colors py-2 font-display cursor-pointer"
                   >
