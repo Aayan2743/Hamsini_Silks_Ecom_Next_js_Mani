@@ -11,13 +11,13 @@ import { useCart } from "../providers/CartProvider";
 import { useAuth } from "./context/AuthProvider";
 import TestComponent from "./TestComponent";
 
-import { 
-  MagnifyingGlassIcon, 
-  UserIcon, 
-  HeartIcon, 
+import {
+  MagnifyingGlassIcon,
+  UserIcon,
+  HeartIcon,
   ShoppingBagIcon,
   Bars3Icon,
-  ChevronDownIcon 
+  ChevronDownIcon,
 } from "@heroicons/react/24/outline";
 
 const slugify = (text = "") =>
@@ -39,27 +39,32 @@ export default function HeaderNewClient({ initialMenuData = [] }) {
   const { user, logout: authLogout } = useAuth();
   const router = useRouter();
   const dropdownRef = useRef(null);
+  const navRef = useRef(null);
 
   // Use the pre-fetched menu data passed as prop, or fetch on client
   const [menuData, setMenuData] = useState(initialMenuData);
 
   useEffect(() => {
     setMounted(true);
-    
+
     // Fetch fresh menu data from API on client side only
     const fetchMenu = async () => {
       try {
         // Dynamically import api to avoid SSR issues
         const { default: api } = await import("../utils/apiInstance");
-        const response = await api.get('/ecom/menu');
+        const response = await api.get("/ecom/menu");
         const data = response.data;
-        const menuItems = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : initialMenuData);
+        const menuItems = Array.isArray(data)
+          ? data
+          : Array.isArray(data.data)
+            ? data.data
+            : initialMenuData;
         setMenuData(menuItems);
       } catch (error) {
         // Silently use fallback menu - expected if API is unavailable
       }
     };
-    
+
     fetchMenu();
   }, [initialMenuData]);
 
@@ -76,6 +81,17 @@ export default function HeaderNewClient({ initialMenuData = [] }) {
         clearTimeout(accountDropdownTimer.current);
       }
     };
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setActiveDropdown(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const logout = () => {
@@ -146,208 +162,231 @@ export default function HeaderNewClient({ initialMenuData = [] }) {
         {/* MAIN HEADER */}
         <header className="bg-[#F5F5DC]">
           <div className="max-w-[1400px] mx-auto px-4 py-3">
-          <div className="flex items-center justify-between gap-6">
-            
-            {/* LOGO */}
-            <Link href="/" className="flex-shrink-0">
-              <Image
-                src="/image.png"
-                alt="hamsini silks"
-                width={120}
-                height={80}
-                priority
-                className="h-15 w-auto"
-              />
-            </Link>
+            <div className="flex items-center justify-between gap-6">
+              {/* LOGO */}
+              <Link href="/" className="flex-shrink-0">
+                <Image
+                  src="/image.png"
+                  alt="hamsini silks"
+                  width={120}
+                  height={80}
+                  priority
+                  className="h-15 w-auto"
+                />
+              </Link>
 
-            {/* SEARCH BAR */}
-            <form onSubmit={handleSearch} className="flex-1 max-w-2xl hidden md:block">
+              {/* SEARCH BAR */}
+              <form
+                onSubmit={handleSearch}
+                className="flex-1 max-w-2xl hidden md:block"
+              >
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search for sarees, silk, banarasi..."
+                    className="w-full px-4 py-2.5 pr-12 border border-gray-300 rounded-sm focus:outline-none focus:border-gray-400 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    className="absolute right-0 top-0 h-full px-4 bg-[#C4A962] hover:bg-[#B39952] transition-colors"
+                  >
+                    <MagnifyingGlassIcon className="w-5 h-5 text-white" />
+                  </button>
+                </div>
+              </form>
+
+              {/* RIGHT ICONS */}
+              <div className="flex items-center gap-4 md:gap-6">
+                {/* ACCOUNT */}
+                <div
+                  ref={dropdownRef}
+                  className="relative"
+                  onMouseEnter={handleAccountMouseEnter}
+                  onMouseLeave={handleAccountMouseLeave}
+                >
+                  <button
+                    onClick={() => !user && router.push("/account/login")}
+                    className="flex flex-col items-center gap-1 hover:text-[#8B4513] transition-colors"
+                  >
+                    <UserIcon className="w-6 h-6" />
+                    <span className="text-xs hidden md:block">
+                      {user ? user?.name || "Account" : "Login"}
+                    </span>
+                  </button>
+
+                  <AnimatePresence>
+                    {user && accountOpen && (
+                      <motion.div
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        variants={dropdownMenu}
+                        onMouseEnter={handleAccountMouseEnter}
+                        onMouseLeave={handleAccountMouseLeave}
+                        className="absolute right-0 top-full mt-2 w-44 bg-white shadow-lg rounded-sm z-50"
+                      >
+                        <button
+                          onClick={() => {
+                            router.push("/dashboard");
+                            setAccountOpen(false);
+                          }}
+                          className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-50 transition-colors"
+                        >
+                          Dashboard
+                        </button>
+                        <button
+                          onClick={logout}
+                          className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50 transition-colors"
+                        >
+                          Logout
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* WISHLIST */}
+                <Link
+                  href="/dashboard/wishlist"
+                  className="flex flex-col items-center gap-1 hover:text-[#8B4513] transition-colors"
+                >
+                  <HeartIcon className="w-6 h-6" />
+                  <span className="text-xs hidden md:block">Wishlist</span>
+                </Link>
+
+                {/* CART */}
+                <button
+                  onClick={() => setCartOpen(true)}
+                  className="flex flex-col items-center gap-1 hover:text-[#8B4513] transition-colors relative"
+                >
+                  <ShoppingBagIcon className="w-6 h-6" />
+                  <span className="text-xs hidden md:block">Cart</span>
+                  {count > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-[#8B4513] text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-semibold">
+                      {count}
+                    </span>
+                  )}
+                </button>
+
+                {/* MOBILE MENU */}
+                <button onClick={() => setMenuOpen(true)} className="md:hidden">
+                  <Bars3Icon className="w-6 h-6" />
+                </button>
+              </div>
+            </div>
+
+            {/* MOBILE SEARCH */}
+            <form onSubmit={handleSearch} className="mt-3 md:hidden">
               <div className="relative">
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search for sarees, silk, banarasi..."
-                  className="w-full px-4 py-2.5 pr-12 border border-gray-300 rounded-sm focus:outline-none focus:border-gray-400 text-sm"
+                  placeholder="Search for sarees..."
+                  className="w-full px-4 py-2 pr-12 border border-gray-300 rounded-sm focus:outline-none focus:border-gray-400 text-sm"
                 />
                 <button
                   type="submit"
-                  className="absolute right-0 top-0 h-full px-4 bg-[#C4A962] hover:bg-[#B39952] transition-colors"
+                  className="absolute right-0 top-0 h-full px-4 bg-[#C4A962] hover:bg-[#B39952]"
                 >
                   <MagnifyingGlassIcon className="w-5 h-5 text-white" />
                 </button>
               </div>
             </form>
+          </div>
+        </header>
 
-            {/* RIGHT ICONS */}
-            <div className="flex items-center gap-4 md:gap-6">
-              
-              {/* ACCOUNT */}
-              <div
-                ref={dropdownRef}
-                className="relative"
-                onMouseEnter={handleAccountMouseEnter}
-                onMouseLeave={handleAccountMouseLeave}
-              >
-                <button
-                  onClick={() => !user && router.push("/account/login")}
-                  className="flex flex-col items-center gap-1 hover:text-[#8B4513] transition-colors"
-                >
-                  <UserIcon className="w-6 h-6" />
-                  <span className="text-xs hidden md:block">
-                    {user ? (user?.name || "Account") : "Login"}
-                  </span>
-                </button>
+        {/* SECONDARY NAVIGATION */}
+        <nav ref={navRef} className="bg-white shadow-sm hidden md:block">
+          <div className="max-w-[1400px] mx-auto px-4">
+            <div className="flex items-center gap-8 py-3">
+              {/* CATEGORY DROPDOWNS - No loading state needed, data is pre-fetched */}
+              {visibleMenus.map((menu, index) => (
+                // <div
+                //   key={menu.key}
+                //   className="relative group"
+                //   onMouseEnter={() => setActiveDropdown(menu.key)}
+                //   onMouseLeave={() => setActiveDropdown(null)}
+                // >
+                <div key={menu.key} className="relative group">
+                  {/* <button className="flex items-center gap-1 text-sm font-medium hover:text-[#8B4513] transition-colors py-2 font-display">
+                    {menu.label}
+                    {menu.items?.length > 0 && (
+                      <ChevronDownIcon className="w-4 h-4" />
+                    )}
+                  </button> */}
+                  {/* <button
+                    onClick={() =>
+                      setActiveDropdown((prev) =>
+                        prev === menu.key ? null : menu.key,
+                      )
+                    }
+                    className="flex items-center gap-1 text-sm font-medium hover:text-[#8B4513] transition-colors py-2 font-display cursor-pointer"
+                  >
+                    {menu.label}
+                    {menu.items?.length > 0 && (
+                      <ChevronDownIcon className="w-4 h-4" />
+                    )}
+                  </button> */}
 
-                <AnimatePresence>
-                  {user && accountOpen && (
+                  <button
+                    onClick={() => {
+                      setActiveDropdown(index);
+                    }}
+                    className="flex items-center gap-1 text-sm font-medium hover:text-[#8B4513] transition-colors py-2 font-display cursor-pointer"
+                  >
+                    {menu.label}
+                    {menu.items?.length > 0 && (
+                      <ChevronDownIcon className="w-4 h-4" />
+                    )}
+                  </button>
+
+                  {menu.items?.length > 0 && activeDropdown === index && (
                     <motion.div
                       initial="hidden"
                       animate="visible"
                       exit="exit"
                       variants={dropdownMenu}
-                      onMouseEnter={handleAccountMouseEnter}
-                      onMouseLeave={handleAccountMouseLeave}
-                      className="absolute right-0 top-full mt-2 w-44 bg-white shadow-lg rounded-sm z-50"
+                      // onMouseEnter={() => setActiveDropdown(menu.key)}
+                      // onMouseLeave={() => setActiveDropdown(null)}
+                      className="absolute top-full left-0 mt-0 w-56 bg-white shadow-xl rounded-lg overflow-hidden z-50"
                     >
-                      <button
-                        onClick={() => {
-                          router.push("/dashboard");
-                          setAccountOpen(false);
-                        }}
-                        className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-50 transition-colors"
-                      >
-                        Dashboard
-                      </button>
-                      <button
-                        onClick={logout}
-                        className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50 transition-colors"
-                      >
-                        Logout
-                      </button>
+                      <ul className="py-2">
+                        {menu.items.map((item) => (
+                          <li key={item}>
+                            <Link
+                              href={`/collections?category=${slugify(item)}`}
+                              className="block px-4 py-2.5 text-lg font-medium hover:bg-[#F5F5DC] hover:text-[#8B4513] transition-colors"
+                              onClick={() => setActiveDropdown(null)}
+                            >
+                              {item}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
                     </motion.div>
                   )}
-                </AnimatePresence>
-              </div>
+                </div>
+              ))}
 
-              {/* WISHLIST */}
+              {/* NEW ARRIVALS & BESTSELLERS */}
               <Link
-                href="/dashboard/wishlist"
-                className="flex flex-col items-center gap-1 hover:text-[#8B4513] transition-colors"
+                href="/collections?filter=new"
+                className="text-sm font-medium text-[#C4A962] hover:text-[#B39952] transition-colors font-display"
               >
-                <HeartIcon className="w-6 h-6" />
-                <span className="text-xs hidden md:block">Wishlist</span>
+                New Arrivals
               </Link>
-
-              {/* CART */}
-              <button
-                onClick={() => setCartOpen(true)}
-                className="flex flex-col items-center gap-1 hover:text-[#8B4513] transition-colors relative"
-              >
-                <ShoppingBagIcon className="w-6 h-6" />
-                <span className="text-xs hidden md:block">Cart</span>
-                {count > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-[#8B4513] text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-semibold">
-                    {count}
-                  </span>
-                )}
-              </button>
-
-              {/* MOBILE MENU */}
-              <button
-                onClick={() => setMenuOpen(true)}
-                className="md:hidden"
-              >
-                <Bars3Icon className="w-6 h-6" />
-              </button>
-            </div>
-          </div>
-
-          {/* MOBILE SEARCH */}
-          <form onSubmit={handleSearch} className="mt-3 md:hidden">
-            <div className="relative">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search for sarees..."
-                className="w-full px-4 py-2 pr-12 border border-gray-300 rounded-sm focus:outline-none focus:border-gray-400 text-sm"
-              />
-              <button
-                type="submit"
-                className="absolute right-0 top-0 h-full px-4 bg-[#C4A962] hover:bg-[#B39952]"
-              >
-                <MagnifyingGlassIcon className="w-5 h-5 text-white" />
-              </button>
-            </div>
-          </form>
-        </div>
-      </header>
-
-      {/* SECONDARY NAVIGATION */}
-      <nav className="bg-white shadow-sm hidden md:block">
-        <div className="max-w-[1400px] mx-auto px-4">
-          <div className="flex items-center gap-8 py-3">
-            
-            {/* CATEGORY DROPDOWNS - No loading state needed, data is pre-fetched */}
-            {visibleMenus.map((menu) => (
-              <div
-                key={menu.key}
-                className="relative group"
-                onMouseEnter={() => setActiveDropdown(menu.key)}
-                onMouseLeave={() => setActiveDropdown(null)}
-              >
-                <button className="flex items-center gap-1 text-sm font-medium hover:text-[#8B4513] transition-colors py-2 font-display">
-                  {menu.label}
-                  {menu.items?.length > 0 && (
-                    <ChevronDownIcon className="w-4 h-4" />
-                  )}
-                </button>
-
-                {menu.items?.length > 0 && activeDropdown === menu.key && (
-                  <motion.div
-                    initial="hidden"
-                    animate="visible"
-                    exit="exit"
-                    variants={dropdownMenu}
-                    onMouseEnter={() => setActiveDropdown(menu.key)}
-                    onMouseLeave={() => setActiveDropdown(null)}
-                    className="absolute top-full left-0 mt-0 w-56 bg-white shadow-xl rounded-lg overflow-hidden z-50"
-                  >
-                    <ul className="py-2">
-                      {menu.items.map((item) => (
-                        <li key={item}>
-                          <Link
-                            href={`/collections?category=${slugify(item)}`}
-                            className="block px-4 py-2.5 text-lg font-medium hover:bg-[#F5F5DC] hover:text-[#8B4513] transition-colors"
-                            onClick={() => setActiveDropdown(null)}
-                          >
-                            {item}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </motion.div>
-                )}
-              </div>
-            ))}
-
-            {/* NEW ARRIVALS & BESTSELLERS */}
-            <Link
-              href="/collections?filter=new"
-              className="text-sm font-medium text-[#C4A962] hover:text-[#B39952] transition-colors font-display"
-            >
-              New Arrivals
-            </Link>
-            {/* <Link
+              {/* <Link
               href="/collections?filter=bestsellers"
               className="text-sm font-medium hover:text-[#8B4513] transition-colors font-display"
             >
               Bestsellers
             </Link> */}
+            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
       </div>
 
       {/* MOBILE MENU */}
@@ -371,7 +410,10 @@ export default function HeaderNewClient({ initialMenuData = [] }) {
               <div className="p-5">
                 <div className="flex justify-between items-center mb-6">
                   <h2 className="text-lg font-bold font-display">Menu</h2>
-                  <button onClick={() => setMenuOpen(false)} className="text-2xl">
+                  <button
+                    onClick={() => setMenuOpen(false)}
+                    className="text-2xl"
+                  >
                     ✕
                   </button>
                 </div>
@@ -379,7 +421,9 @@ export default function HeaderNewClient({ initialMenuData = [] }) {
                 <div className="space-y-4">
                   {menuData.map((menu) => (
                     <div key={menu.key}>
-                      <h4 className="font-semibold text-sm mb-2 font-display">{menu.label}</h4>
+                      <h4 className="font-semibold text-sm mb-2 font-display">
+                        {menu.label}
+                      </h4>
                       <ul className="space-y-2 ml-2">
                         {menu.items?.map((item) => (
                           <li key={item}>

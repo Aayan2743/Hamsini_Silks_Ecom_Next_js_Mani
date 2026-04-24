@@ -12,13 +12,13 @@ import { useCart } from "../providers/CartProvider";
 import api from "../utils/apiInstance";
 import TestComponent from "./TestComponent";
 
-import { 
-  MagnifyingGlassIcon, 
-  UserIcon, 
-  HeartIcon, 
+import {
+  MagnifyingGlassIcon,
+  UserIcon,
+  HeartIcon,
   ShoppingBagIcon,
   Bars3Icon,
-  ChevronDownIcon 
+  ChevronDownIcon
 } from "@heroicons/react/24/outline";
 
 const slugify = (text = "") =>
@@ -117,7 +117,6 @@ export default function HeaderNew() {
     }, 200);
   };
 
-
   const visibleMenus = menuData.slice(0, 6);
 
   // Prevent hydration mismatch by not rendering until mounted
@@ -158,7 +157,7 @@ export default function HeaderNew() {
         <header className="bg-[#F5F5DC]">
           <div className="max-w-[1400px] mx-auto px-4 py-3">
           <div className="flex items-center justify-between gap-6">
-            
+
             {/* LOGO */}
             <Link href="/" className="flex-shrink-0">
               <Image
@@ -192,7 +191,7 @@ export default function HeaderNew() {
 
             {/* RIGHT ICONS */}
             <div className="flex items-center gap-4 md:gap-6">
-              
+
               {/* ACCOUNT */}
               <div
                 ref={dropdownRef}
@@ -297,7 +296,7 @@ export default function HeaderNew() {
       <nav className="bg-white shadow-sm hidden md:block">
         <div className="max-w-[1400px] mx-auto px-4">
           <div className="flex items-center gap-8 py-3">
-            
+
             {/* CATEGORY DROPDOWNS */}
             {menuLoading ? (
               <div className="flex gap-6">
