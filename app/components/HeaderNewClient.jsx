@@ -321,7 +321,11 @@ export default function HeaderNewClient({ initialMenuData = [] }) {
                 //   onMouseEnter={() => setActiveDropdown(menu.key)}
                 //   onMouseLeave={() => setActiveDropdown(null)}
                 // >
-                <div key={menu.key} className="relative group">
+                <div
+                  key={menu.key}
+                  className="relative group"
+                  onMouseLeave={() => setActiveDropdown(null)}
+                >
                   {/* <button className="flex items-center gap-1 text-sm font-medium hover:text-[#8B4513] transition-colors py-2 font-display">
                     {menu.label}
                     {menu.items?.length > 0 && (
