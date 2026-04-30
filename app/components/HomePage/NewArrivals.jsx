@@ -75,7 +75,7 @@ export default function NewArrivals() {
               New Arrivals
             </h2>
             <p className="text-sm text-gray-600 mt-2">
-              Discover our latest collection
+              Discover our latest collection 
             </p>
           </div>
 

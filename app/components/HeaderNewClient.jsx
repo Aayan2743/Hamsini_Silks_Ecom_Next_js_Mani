@@ -394,7 +394,7 @@ export default function HeaderNewClient({ initialMenuData = [] }) {
                 href="/collections?filter=new"
                 className="text-sm font-medium text-[#C4A962] hover:text-[#B39952] transition-colors font-display"
               >
-                New Arrivals
+                New Arrivals 
               </Link>
               {/* <Link
               href="/collections?filter=bestsellers"
